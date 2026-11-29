@@ -1,0 +1,20 @@
+
+============================================================
+Q2: Blocked (Disconnect-listed) cookies, 95 sites
+============================================================
+Blocked cookies per site (mean/median/max over ALL sites, then over sites with at least one):
+ phase  mean  median   max  sites_with_>=1  mean_(sites_with_>=1)  median_(sites_with_>=1)  blocked_share_of_all_cookies_%
+before  21.6     0.0 285.0              39                   52.5                     15.0                            52.4
+ after  22.1     0.0 285.0              41                   51.3                     14.0                            52.5
+
+Sites with a detected consent form: 10/95
+...of which set blocked cookies BEFORE consent was given: 7/10
+ rank            domain  blocked_before  total_before  blocked_after
+  NaN         wired.com           160.0         234.0          167.0
+  NaN           mlb.com           121.0         191.0          143.0
+  NaN     grammarly.com            55.0         112.0           59.0
+  NaN    disneyplus.com            15.0          60.0           15.0
+  NaN lumenlearning.com            11.0          24.0           11.0
+  NaN        carfax.com             6.0          28.0            6.0
+  NaN        longdo.com             1.0          21.0            1.0
+Consent-form sites with NO blocked cookies before consent (3): gymglish.com, depositphotos.com, postmates.com

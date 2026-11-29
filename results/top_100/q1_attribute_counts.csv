@@ -1,0 +1,9 @@
+category,count
+HttpOnly,984
+Secure,3261
+SameSite Unset,1348
+SameSite Any,3136
+SameSite None,2712
+SameSite Lax,319
+SameSite Strict,105
+Total cookies,4484
