@@ -1,28 +1,75 @@
 ## Cookie Scanner Project
 
-High-level Process
-1. Tech stack will use either Python/Playwright/Selenium or node.js/Playwright. Cookie scanning will primarily be done in one program by a headless browser like Playwright or Selenium.
+File Breakdown
+```
+HW07-487_project/
+├── README.md                    ← you are here
+├── scan.py                      ← Scans individual domains or batched through csv, report to CL
+├── analysis.py                  ← Generates summary and visualizations from batch cookie reports in results
+├── seleniumtest.py              ← Test selenium was properly installed
+├── results/
+│   ├── top_100
+│       └── *contains q1 and q2 answers from analysis.py for top 100 domains
+|   ├── mid_100    
+|       └── *contains q1 and q2 answers from analysis.py for middle 100 domains    
+├── data/
+│   ├── entities.JSON                   ← Disconnect Entities list.
+|   ├── services.JSON                   ← Disconnect Services List
+|   └── ranked_domains.csv              ← Top 1000 most visited domains 
+└── cookie_reports/                     ← Keeps individual domain cookie reports
+```
 
-2. Cookies will be detected by scanning browser storage and network apis. Cookies will have fields:
-  - Name
-  - Domain
-  - Path
-  - Expiration Date
-  - Flags
-  - Value
-  - Maybe more
+** data/test_domains.csv comes from https://dataforseo.com/free-seo-stats/top-1000-websites
+** entities.JSON and services.JSON come from the disconnect-tracking-connection list of harmful domains/services https://github.com/disconnectme/disconnect-tracking-protection
 
-Domain will be most important in determining external tracking/third party cookies. Program must be able to be given a URL and exhaust other paths/pages to detect cookies there as well. We also want the ability to scan for cookies both before and after a user clicks a cookies disclosure to make sure cookies aren't collected before the user either accepts or denies.
-
-3. Compare domain names with a data file (probably csv or json) which contains a list of harmful third party domains. We may come across more as we do the project which we can add as well. After comparing either print a report saying how many third party cookies a website has or some kind of UI with
-
-*entities.JSON and services.JSON come from the disconnect-tracking-connection list of harmful domains/services (https://github.com/disconnectme/disconnect-tracking-protection/tree/master)
 
 ## Setup
 1. In the terminal, `cd` into project directory
 2. Create a virtual environment: `python -m venv venv`
 3. Activate the virtual environment: `source venv/Scripts/activate`
 4. Install requirements: `pip install -r requirements.txt`
-5. Run the cookie scanner: `python scan.py <URL>` (replace <URL> with a URL you want)
-6. Check the folder `cookie_reports` to see the json report of what was found in execution.
 
+##Cookie Scan
+Run the cookie scanner: 
+    - Single url: `python scan.py https://example.com`
+    - Csv Batch:  `python scan.py data/domains.csv`
+    - Reports for each domain will be generated in cookie_reports folder by default, with csv report for batches in home directory unless specified by --out
+
+| Flag | Argument | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `url` *(positional)* | `<url_or_csv>` | *Required* | A URL/domain to scan, or the path to a CSV file containing a `Domain` column. |
+| `--max-pages` | `<n>` | `10` | Maximum number of links to navigate to from the first page to collect additional cookies. |
+| `--consent` | `{accept,reject}` | `accept` | Which consent banner button to click for the "after consent" scan. |
+| `--wait` | `<seconds>` | `3.0` | Seconds to wait per page load. |
+| `--headed` | *None* | `False` | Show the Chrome browser window instead of running in headless mode. |
+| `--always-rescan` | *None* | `False` | Run the after-consent phase even when no consent banner was detected. |
+| `--services` | `<path>` | `data/services.json` | Path to Disconnect's `services.json` blocklist file. |
+| `--entities` | `<path>` | `data/entities.json` | Path to Disconnect's `entities.json` company-to-domain mapping file. |
+| `--out` | `<path>` | *Auto-generated* | Output file path. Single-site mode: JSON report (`cookie_reports/<site>_<date>_report.json`). CSV mode: summary CSV (`cookie_reports/summary_<timestamp>.csv`). |
+| `--start` | `<n>` | `0` | CSV mode: skip the first `N` domains in the input file. |
+| `--limit` | `<n>` | `None` | CSV mode: scan at most `N` domains. |
+| `-h`, `--help` | *None* | — | Show the help message and exit. |
+
+
+## Cookie Analysis
+Run the cookie analysis script:
+- Default (newest summary CSV): `python analysis.py`
+- Specific CSV: `python analysis.py path/to/summary.csv`
+- Output CSVs, text summaries, and PNG charts will be saved to the `results` folder by default.
+
+| Flag | Argument | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `csv` *(positional)* | `<path>` | *Newest `cookie_reports/summary_*.csv`* | Path to the summary CSV file generated by `scan.py`. |
+| `--phase` | `{before,after}` | `after` | Cookie set (`before` or `after` consent) used for the charts and Q1 counts. |
+| `--top` | `<n>` | `None` | Only include domains with `rank <= N`. |
+| `--show` | *None* | `False` | Open interactive plot windows in addition to saving PNGs. |
+| `-h`, `--help` | *None* | — | Show the help message and exit. |
+
+## Central Project Questions
+
+- This project seeks to take a research-like approach to answer these two central questions:
+
+1. To what extent are the three HTTP Headers (Secure, SameSite, Strict) utilized in cookies for the top 100 and middle 450-550th most popular domains?
+2. Which websites from the top 100 and 450th-550th most popular domains feature cookies on the Disconnect Tracking Protection list of tracking domains?
+
+The results to both are within the results folder with figures labeled either q1_* or q2_*
